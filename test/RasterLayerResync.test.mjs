@@ -90,6 +90,31 @@ test('source replacement while ready applies the new numbered-marker tiles', asy
     assert.equal(f.template(), numbered.source.template);
 });
 
+test('a source changed in place on the same state replaces the tiles', async () => {
+    // GeoJSONLayer and the shape tilers keep one state and assign a new
+    // source to it; the change must be seen although prev and current are the
+    // same object.
+    const f = fixture();
+    const layer = state('v1');
+    await f.controller.composition([layer]);
+    layer.source = RasterLayerSource.UrlTemplate({ template: '/__tiles/markers/256/v2/{z}/{x}/{y}.png', tileSize: 256 });
+    await f.controller.update(layer);
+    assert.equal(f.template(), '/__tiles/markers/256/v2/{z}/{x}/{y}.png');
+    await f.controller.composition([layer]);
+    assert.equal(f.template(), '/__tiles/markers/256/v2/{z}/{x}/{y}.png');
+});
+
+test('an in-place opacity change keeps the source', async () => {
+    const f = fixture();
+    const layer = state('v1');
+    await f.controller.composition([layer]);
+    const before = f.map.getSource(sourceId);
+    layer.opacity = 0.5;
+    await f.controller.update(layer);
+    assert.equal(f.opacity(), 0.5);
+    assert.equal(f.map.getSource(sourceId), before);
+});
+
 test('resync restores sources and layers lost during a style reload', async () => {
     const f = fixture();
     const numbered = state('numbered');
