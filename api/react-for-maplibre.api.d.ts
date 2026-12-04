@@ -31,6 +31,7 @@ interface MapLibreConfig extends MapConfig {
  */
 declare class MapLibreProvider extends MapProvider {
     private map;
+    private generation;
     initialize(config: MapLibreConfig): Promise<MapViewControllerInterface>;
     destroy(): void;
     /** Returns true if the rejection was caused by an intentional destroy() call. */
