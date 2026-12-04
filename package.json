@@ -1,6 +1,6 @@
 {
   "name": "@mapconductor/react-for-maplibre",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "MapLibre provider for MapConductor React SDK",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
@@ -24,9 +24,9 @@
     "README.es-419.md"
   ],
   "scripts": {
-    "build": "tsup src/index.ts src/state.ts --format cjs,esm --dts --clean && npm run build:worker && npm run postbuild",
+    "build": "tsup && npm run build:worker && npm run postbuild",
     "postbuild": "node -e \"require('fs').copyFileSync(require.resolve('maplibre-gl/dist/maplibre-gl.css'), './dist/style.css')\"",
-    "dev": "tsup src/index.ts src/state.ts --format cjs,esm --watch",
+    "dev": "tsup --watch",
     "clean": "rm -rf dist",
     "pretest": "npm run build",
     "test": "node --test \"test/**/*.test.mjs\"",
@@ -43,14 +43,15 @@
   "license": "Apache-2.0",
   "peerDependencies": {
     "@mapconductor/js-sdk-core": "^0.4.1",
+    "maplibre-gl": ">=6.17.0 <7",
     "react": "^18.0.0 || ^19.0.0"
   },
   "dependencies": {
     "@mapconductor/js-sdk-core": "^0.4.1",
-    "@mapconductor/js-sdk-react": "^0.4.1",
-    "maplibre-gl": "^6.17.0"
+    "@mapconductor/js-sdk-react": "^0.4.1"
   },
   "devDependencies": {
+    "maplibre-gl": "^6.17.0",
     "react": "^19.3.1",
     "tsup": "^9.0.0",
     "typescript": "^5.9.3"

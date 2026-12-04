@@ -78,16 +78,25 @@ const DESTROYED_BEFORE_LOAD = Symbol('DESTROYED_BEFORE_LOAD');
 export class MapLibreProvider extends MapProvider {
   // Track map separately from controller so destroy() works even during async init
   private map: maplibregl.Map | null = null;
+  // Bumped by destroy(), so an initialize() still waiting for the worker can tell
+  // that it was cancelled. A boolean would not do: StrictMode destroys the
+  // provider and initializes the same instance again.
+  private generation = 0;
 
   async initialize(config: MapLibreConfig): Promise<MapViewControllerInterface> {
     if (this.controller) {
       return this.controller;
     }
 
-    // 同梱 worker の登録。maplibre は最初の地図を作った時点でワーカープールを
+    // worker の登録。maplibre は最初の地図を作った時点でワーカープールを
     // 立ち上げるので、それより前に URL が入っている必要がある。import 時の副作用に
     // していないのは、SSR 時に評価される位置を避けるため。
-    ensureMapLibreWorker();
+    const generation = this.generation;
+    await ensureMapLibreWorker();
+    // 待っているあいだに destroy() されていたら、地図を作らずに抜ける。
+    if (generation !== this.generation) {
+      throw DESTROYED_BEFORE_LOAD;
+    }
 
     const container =
       typeof config.container === 'string'
@@ -178,6 +187,7 @@ export class MapLibreProvider extends MapProvider {
   }
 
   destroy(): void {
+    this.generation += 1;
     if (this.controller) {
       this.controller.destroy();
       this.controller = null;
