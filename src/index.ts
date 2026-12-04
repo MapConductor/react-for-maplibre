@@ -10,11 +10,13 @@ export type { MapLibreMapViewProps } from './MapLibreView.web';
 export { ZoomAltitudeConverter } from './zoom/ZoomAltitudeConverter';
 
 // MapLibre GL JS v6 ships ESM-only and loads its Web Worker from a real URL, which
-// no bundler can resolve on its own (see workerBootstrap.ts). That worker is bundled
-// into this package and registered automatically when the first map is created, so
-// no setup is required.
+// no bundler can resolve on its own (see workerBootstrap.ts). The worker of the
+// installed maplibre-gl is found and registered automatically when the first map
+// is created, so no setup is required, and the worker always matches the version
+// the app installed.
 //
 // This override remains for consumers who would rather serve the worker from their
-// own URL — a shared CDN, or a build that already emits it. Call it before creating
-// the first map; once set, the bundled fallback is skipped and never downloaded.
+// own URL — a shared CDN, or a setup where the automatic lookup fails and the
+// console says so. Call it before creating the first map; once set, the lookup is
+// skipped.
 export { setWorkerUrl as setMapLibreWorkerUrl } from 'maplibre-gl';

@@ -6,16 +6,18 @@
 // `new Worker(<変数>)` はどのバンドラも静的解析できないので、利用者側のバンドラ設定
 // では埋められない。
 //
-// そこで worker を依存ごと 1 ファイルに束ねて本パッケージに同梱し、
+// 利用者の maplibre-gl の worker を読めなかったときの予備として、worker を依存ごと
+// 1 ファイルに束ねて本パッケージに同梱し、
 // workerBootstrap.ts から `new URL('./...', import.meta.url)` で参照する。この形なら
 // webpack / Rspack / Vite のいずれもアセット参照として認識し、実ファイルを出力した
 // うえで URL を書き換えてくれる。
 //
-// 束ねるのは worker 本体が `./maplibre-gl-shared.mjs` を相対 import しているため。
-// アセットとして出力されるのは参照された 1 ファイルだけで、その中の相対 import までは
-// 追ってくれないので、自己完結させておく必要がある。
+// 束ねるのは、6.12 までの worker 本体が `./maplibre-gl-shared.mjs` を相対 import
+// しているため（6.13 以降は 1 ファイル）。アセットとして出力されるのは参照された
+// 1 ファイルだけで、その中の相対 import までは追ってくれないので、自己完結させて
+// おく必要がある。
 import { build } from 'esbuild';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 
@@ -34,4 +36,12 @@ await build({
   legalComments: 'inline',
 });
 
-console.log('dist/generated/maplibre-worker.mjs written');
+// 利用者が入れた maplibre-gl の worker を、開発サーバー経由で読むための入口。
+// 開発サーバーは配信時にこの import を解決するので、本体と同じバージョンの worker
+// が動く。詳しくは src/workerBootstrap.ts。
+writeFileSync(
+  join(outDir, 'installed-worker.mjs'),
+  "import 'maplibre-gl/dist/maplibre-gl-worker.mjs';\n",
+);
+
+console.log('dist/generated/maplibre-worker.mjs and installed-worker.mjs written');
