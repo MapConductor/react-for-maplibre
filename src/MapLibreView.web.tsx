@@ -1,4 +1,3 @@
-import { MapLibreDesign } from './MapLibreDesign';
 import React, { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   MapContext,
@@ -33,9 +32,13 @@ import {
   markerIconExtentPx,
 } from '@mapconductor/js-sdk-core';
 import { VectorStyleAsDesign, VectorStyleSupportKey } from '@mapconductor/js-sdk-core';
-import { MapLibreProvider, MapLibreConfig } from './MapLibreProvider';
-import type { MapLibreViewStateInterface } from './MapLibreViewState';
-import type { MapLibreViewController } from './MapLibreViewController';
+import {
+  MapLibreDesign,
+  MapLibreProvider,
+  type MapLibreConfig,
+  type MapLibreViewController,
+  type MapLibreViewStateInterface,
+} from '@mapconductor/js-for-maplibre';
 import type { StyleSpecification } from 'maplibre-gl';
 
 export interface MapLibreMapViewProps extends MapViewBaseProps<MapLibreViewStateInterface> {
