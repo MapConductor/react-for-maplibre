@@ -24,13 +24,10 @@
     "README.es-419.md"
   ],
   "scripts": {
-    "build": "tsup && npm run build:worker && npm run postbuild",
+    "build": "tsup && npm run postbuild",
     "postbuild": "node -e \"require('fs').copyFileSync(require.resolve('maplibre-gl/dist/maplibre-gl.css'), './dist/style.css')\"",
     "dev": "tsup --watch",
-    "clean": "rm -rf dist",
-    "pretest": "npm run build",
-    "test": "node --test \"test/**/*.test.mjs\"",
-    "build:worker": "node scripts/build-worker.mjs"
+    "clean": "rm -rf dist"
   },
   "keywords": [
     "maps",
@@ -47,6 +44,7 @@
     "react": "^18.0.0 || ^19.0.0"
   },
   "dependencies": {
+    "@mapconductor/js-for-maplibre": "^0.6.0",
     "@mapconductor/js-sdk-core": "^0.5.0",
     "@mapconductor/js-sdk-react": "^0.5.0"
   },
