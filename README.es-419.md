@@ -79,26 +79,26 @@ npm install @mapconductor/react-for-maplibre
 npm install @mapconductor/react-for-maplibre @mapconductor/js-sdk-core @mapconductor/js-sdk-react
 ```
 
-`maplibre-gl` (v6) viene incluido como dependencia; no se requiere clave de API para los estilos integrados de OpenStreetMap Japan.
+`maplibre-gl` (6.17 o posterior) es una dependencia peer: npm 7+ la instala por ti, y puedes fijar la versión 6.x que tu app necesite. No se requiere clave de API para los estilos integrados de OpenStreetMap Japan.
 
 ## Web Worker (MapLibre GL JS v6)
 
-No requiere configuración. MapLibre GL JS v6 carga su Web Worker desde una URL
-que ningún empaquetador puede resolver por sí solo, por lo que este paquete
-incluye una compilación autocontenida de ese worker y la registra al crear el
-primer mapa.
+No requiere configuración. El Web Worker de MapLibre debe ser de la misma
+versión que MapLibre — ambos intercambian datos de tiles en un formato interno
+que cambia entre versiones menores — y se carga desde una URL que ningún
+empaquetador puede resolver por sí solo. Al crear el primer mapa, este paquete
+encuentra el worker dentro del `maplibre-gl` que instalaste y lo registra, así
+que ambos siempre coinciden, fijes la versión que fijes.
 
-Esto aplica igual a Vite y a webpack/Rspack, tanto en desarrollo como en
-compilaciones de producción.
+Probado con Vite, webpack, Rspack y Next.js (Turbopack y webpack), en desarrollo
+y en compilaciones de producción.
 
-Una excepción: **servir el worker desde tu propia URL** — una CDN compartida, o
-una compilación que ya lo emite. Llama a `setMapLibreWorkerUrl(url)` antes del
-primer mapa; el worker incluido se omite y nunca se descarga.
-
-El servidor de desarrollo de Vite pasa el worker incluido por su pipeline de
-transformación, lo que inyecta un import de `/@vite/client` y aumenta el tamaño
-del archivo (de ~478 KB a ~2.8 MB). Es ruidoso pero inofensivo: el worker sigue
-funcionando. Las compilaciones de producción lo emiten como un asset normal.
+Si no lo encuentra, el paquete usa un worker incluido al compilarse y lo avisa
+en la consola, porque un worker de otra versión puede impedir que el mapa se
+dibuje. **Para servir el worker desde tu propia URL** — una CDN compartida, o un
+entorno donde la búsqueda falla — pasa la URL de
+`maplibre-gl/dist/maplibre-gl-worker.mjs` a `setMapLibreWorkerUrl(url)` antes
+del primer mapa; la búsqueda se omite.
 
 Si el worker no carga, MapLibre no lanza ningún error: el mapa dibuja su fondo y
 los tiles nunca llegan. Cero solicitudes `.pbf` en el panel de red es el síntoma.

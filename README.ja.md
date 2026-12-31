@@ -79,23 +79,26 @@ npm install @mapconductor/react-for-maplibre
 npm install @mapconductor/react-for-maplibre @mapconductor/js-sdk-core @mapconductor/js-sdk-react
 ```
 
-`maplibre-gl`（v6）は依存関係として同梱されています。組み込みの OpenStreetMap Japan スタイルに API キーは不要です。
+`maplibre-gl`（6.17 以降）は peerDependencies です。npm 7 以降なら自動でインストールされ、アプリの事情に合わせて 6.x のどのバージョンにも固定できます。組み込みの OpenStreetMap Japan スタイルに API キーは不要です。
 
 ## Web Worker（MapLibre GL JS v6）
 
-設定は不要です。MapLibre GL JS v6 は Web Worker をどのバンドラーも解決できない
-URL から読み込むため、本パッケージが自己完結版の worker を同梱し、最初の地図を
-生成する時点で自動的に登録します。
+設定は不要です。MapLibre の Web Worker は MapLibre 本体と同じバージョンでなければ
+なりません（両者はタイルのデータを、マイナーバージョンでも変わる内部形式でやりとり
+します）。また worker は、どのバンドラーも自力では解決できない URL から読み込まれ
+ます。本パッケージは最初の地図を生成する時点で、インストールされた `maplibre-gl`
+の中の worker を見つけて登録します。そのため、どのバージョンに固定しても、本体と
+worker は必ず一致します。
 
-これは Vite でも webpack / Rspack でも、dev・本番ビルドのいずれでも同じです。
+Vite、webpack、Rspack、Next.js（Turbopack と webpack）の、dev と本番ビルドで
+確認しています。
 
-例外は 1 つ、**worker を自前の URL から配信する場合**（共有 CDN や、既に出力して
-いるビルド）です。最初の地図を生成する前に `setMapLibreWorkerUrl(url)` を呼べば、
-同梱 worker はスキップされ、ダウンロードもされません。
-
-なお Vite の dev サーバーは同梱 worker を変換パイプラインに通すため、
-`/@vite/client` の import が注入されファイルサイズも膨らみます（約 478KB → 約 2.8MB）。
-見た目は不穏ですが動作に影響はありません。本番ビルドでは素のアセットとして出力されます。
+見つけられなかった場合は、本パッケージのビルド時に同梱した worker を使い、その旨を
+コンソールに出します。バージョンの違う worker では地図が描画されないことがある
+ためです。**worker を自前の URL から配信する場合**（共有 CDN や、自動で見つけられ
+ない環境）は、最初の地図を生成する前に
+`maplibre-gl/dist/maplibre-gl-worker.mjs` の URL を `setMapLibreWorkerUrl(url)`
+に渡してください。自動の探索はスキップされます。
 
 worker の読み込みに失敗しても MapLibre は例外を投げません。地図は背景色だけ表示され、
 タイルが永久に届かない状態になります。ネットワークパネルで `.pbf` の要求が 0 件なら

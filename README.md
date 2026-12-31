@@ -86,25 +86,28 @@ install them explicitly instead:
 npm install @mapconductor/react-for-maplibre @mapconductor/js-sdk-core @mapconductor/js-sdk-react
 ```
 
-`maplibre-gl` (v6) is bundled as a dependency; no API key is required for the
-built-in OpenStreetMap Japan styles.
+`maplibre-gl` (v6.17 or later) is a peer dependency: npm 7+ installs it for
+you, and you can pin whichever 6.x version your app needs. No API key is
+required for the built-in OpenStreetMap Japan styles.
 
 ## Web Worker (MapLibre GL JS v6)
 
-Nothing to set up. MapLibre GL JS v6 loads its Web Worker from a URL that no
-bundler can resolve on its own, so this package ships a self-contained build of
-that worker and registers it when the first map is created.
+Nothing to set up. MapLibre's Web Worker must be the same version as MapLibre
+itself — they exchange tile data in an internal format that changes between
+minor releases — and it is loaded from a URL that no bundler can resolve on its
+own. When the first map is created, this package finds the worker inside the
+`maplibre-gl` you installed and registers it, so the two always match, whichever
+version you pin.
 
-This holds for Vite and webpack/Rspack alike, in dev and in production builds.
+Checked with Vite, webpack, Rspack and Next.js (Turbopack and webpack), in dev
+and in production builds.
 
-One exception: **serving the worker from your own URL** — a shared CDN, or a
-build that already emits it. Call `setMapLibreWorkerUrl(url)` before the first
-map; the bundled worker is then skipped and never downloaded.
-
-Vite's dev server runs the bundled worker through its transform pipeline, which
-injects a `/@vite/client` import and inflates the file (~478 KB to ~2.8 MB).
-That is noisy but harmless — the worker still runs. Production builds emit it as
-a plain asset.
+If that lookup fails, the package falls back to a worker bundled at its own
+build time and says so in the console, because a worker of another version can
+stop the map from drawing. **To serve the worker from your own URL** — a shared
+CDN, or a setup where the lookup fails — call `setMapLibreWorkerUrl(url)` with
+the URL of `maplibre-gl/dist/maplibre-gl-worker.mjs` before the first map; the
+lookup is then skipped.
 
 If the worker fails to load, MapLibre does not raise an error — the map renders
 its background and no tiles ever arrive. A network panel with zero `.pbf`
